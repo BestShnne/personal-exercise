@@ -24,7 +24,7 @@
         const x = ex(id), L = logOf(id), kg = kgs[day + id] ?? (L.sets.some(Boolean) ? lastKg(id) : pkg ?? lastKg(id));
         h += `<section class="card"><div class="row sp"><div class="pic">${PICS[x.pic] || ""}</div><div class="grow"><h2>${esc(x.n)}</h2><span class="mut">${esc(x.th)} · ${+sets} × ${esc(amount(x, reps))}</span></div></div>
         ${nt ? `<p>${esc(nt)}</p>` : ""}
-        ${open === id ? `<p>${esc(x.why)}</p>${plan().baby && x.baby ? `<p><b>ตอนอุ้มลูก</b> ${esc(x.baby)}</p>` : ""}<ul>${(x.cues || []).map(c => `<li>${esc(c)}</li>`).join("")}</ul>${(x.avoid || []).length ? `<p><b>ระวัง</b> ${x.avoid.map(esc).join(", ")}</p>` : ""}${x.easy ? `<p><b>แบบง่าย</b> ${esc(x.easy)}</p>` : ""}` : ""}
+        ${open === id ? `<p>${esc(x.why)}</p><ul>${(x.cues || []).map(c => `<li>${esc(c)}</li>`).join("")}</ul>${(x.avoid || []).length ? `<p><b>ระวัง</b> ${x.avoid.map(esc).join(", ")}</p>` : ""}${x.easy ? `<p><b>แบบง่าย</b> ${esc(x.easy)}</p>` : ""}` : ""}
         <p class="row"><button data-a="info" data-id="${esc(id)}" aria-expanded="${open === id}">วิธีทำ</button><a class="btn" target="_blank" rel="noopener" href="${esc(clip(x))}">${x.yt ? "ดูคลิป" : "ค้นคลิป"}</a></p>
         ${x.load ? `<p><label>น้ำหนักต่อลูก (กก.)<input inputmode="decimal" id="kg-${esc(id)}" value="${esc(kg)}"></label></p>` : ""}
         <div class="row">${Array.from({ length: +sets }, (_, i) => `<button class="set ${L.sets[i] ? "on" : ""}" data-a="set" data-id="${esc(id)}" data-i="${i}" data-r="${esc(reps)}" data-s="${esc(rest)}" aria-label="เซ็ต ${i + 1}">${L.sets[i] ? "✓" : x.type === "time" ? "▶" : ""} ${i + 1}</button>`).join("")}</div></section>`;

@@ -7,7 +7,7 @@ import { planFrom } from "../scripts/load.mjs";
 const { LIB, PICS, checkPlan, mergePlan, parsePlan, planDay } = globalThis;
 const sample = () => planFrom("public/sample-plan.json");
 
-test("แผนตัวอย่างทุกไฟล์ใช้ได้", () => { for (const f of ["public/sample-plan.json", "examples/baby-carry.json"]) assert.deepEqual(checkPlan(planFrom(f)), []); });
+test("แผนตัวอย่างทุกไฟล์ใช้ได้", () => { for (const f of ["public/sample-plan.json", "examples/dumbbell-8-weeks.json"]) assert.deepEqual(checkPlan(planFrom(f)), []); });
 
 test("คลังท่าครบทุกช่อง", () => {
   for (const [id, x] of Object.entries(LIB)) {
