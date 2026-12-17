@@ -46,7 +46,6 @@ test("เซิร์ฟเวอร์: สร้างกุญแจครั
   assert.match(base, /^\/k\/[0-9a-f]{32}\/$/);
   assert.equal((await call("/setup", "")).headers.get("location"), "/");
   assert.equal((await call("/k/" + "0".repeat(32) + "/data")).status, 404);
-  assert.equal((await call("/api?p=" + base.slice(1))).status, 200);
   assert.equal((await call(base.slice(0, -1))).status, 200);
   const put = (ts, v) => call(base + "data", JSON.stringify([{ id: "a", ts, data: { v } }]));
   await put(5, "ใหม่"); await put(3, "เก่า");
@@ -57,4 +56,10 @@ test("เซิร์ฟเวอร์: สร้างกุญแจครั
   assert.ok(!html.includes("<b>")); assert.match(html, /#000000/);
   const png = Buffer.from(await (await call(base + "icon.png")).arrayBuffer());
   assert.equal(png.readUInt32BE(16), 180);
+});
+
+test("จุดเข้าบน Vercel บอกวิธีต่อฐานข้อมูลเมื่อยังไม่มี", async () => {
+  delete process.env.DATABASE_URL; delete process.env.POSTGRES_URL;
+  const r = await (await import("../index.js")).default.request("/");
+  assert.equal(r.status, 500); assert.match(await r.text(), /ยังไม่ได้ต่อฐานข้อมูล/);
 });

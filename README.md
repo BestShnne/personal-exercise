@@ -9,12 +9,19 @@
 1. เปิด [PROMPT.md](PROMPT.md) กดปุ่มคัดลอก (Copy raw file)
 2. วางในแชทใหม่ของ AI ที่คุณใช้ แล้วส่ง
 3. ตอบคำถาม 2 รอบ ดูหน้าตัวอย่าง และบอกว่าตกลง
-4. ติดตั้งด้วยปุ่มด้านล่าง ต้องมีบัญชี GitHub และ Vercel ซึ่งสมัครฟรี ไม่ต้องใส่บัตร
+4. ติดตั้งตามด้านล่าง ใช้แค่บัญชี Vercel ซึ่งสมัครฟรีด้วยอีเมล ไม่ต้องใส่บัตร และไม่ต้องมีบัญชี GitHub
 5. เปิดเว็บใน Safari วางแผนที่ AI ให้มา แล้วเพิ่มลงหน้าจอโฮม
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FBestShnne%2Fpersonal-exercise&project-name=my-fit&repository-name=my-fit&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22neon%22%2C%22productSlug%22%3A%22neon%22%2C%22protocol%22%3A%22storage%22%7D%5D)
+## ติดตั้งบน Vercel
 
-ปุ่มนี้สร้างสำเนาของแอปใน GitHub ของคุณ พร้อมฐานข้อมูล Neon ให้เลือกแผน Free
+1. โหลด **[my-fit.zip](https://github.com/BestShnne/personal-exercise/releases/download/app/my-fit.zip)**
+2. ลากไปวางที่ [vercel.com/drop](https://vercel.com/drop) ตั้งชื่อโปรเจกต์ แล้วกด Deploy
+3. เปิดโปรเจกต์ > Storage > Create Database > Neon เลือกแผน Free และ Region Singapore แล้วต่อกับโปรเจกต์
+4. Deployments > ••• > Redeploy แล้วเปิดที่อยู่แบบสั้นตรง Domains เช่น `my-fit.vercel.app`
+
+**ถ้ามีบัญชี GitHub อยู่แล้ว** ปุ่มนี้รวมทุกข้อไว้ในครั้งเดียว และสร้างสำเนาของโค้ดใน GitHub ของคุณให้ด้วย
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FBestShnne%2Fpersonal-exercise&project-name=my-fit&repository-name=my-fit&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22neon%22%2C%22productSlug%22%3A%22neon%22%2C%22protocol%22%3A%22storage%22%7D%5D)
 
 ## แอปทำอะไรได้
 
@@ -36,14 +43,14 @@
 
 | อาการ | วิธีแก้ |
 | --- | --- |
-| ขึ้นว่า "ยังไม่ได้ต่อฐานข้อมูล" | ใน Vercel เปิดโปรเจกต์ > Storage > Neon > Connect แล้ว Deployments > Redeploy |
+| ขึ้นว่า "ยังไม่ได้ต่อฐานข้อมูล" | ทำข้อ 3 และ 4 ของการติดตั้งอีกครั้ง แอปจะเห็นฐานข้อมูลหลัง Redeploy เท่านั้น |
 | เปิดเว็บแล้วขอให้ล็อกอิน Vercel | ใช้ที่อยู่แบบสั้นตรง Domains เช่น `my-fit.vercel.app` ไม่ใช่แบบยาว |
-| ลืมลิงก์ลับ | ใน Vercel เปิด Storage > Neon > SQL Editor รัน `SELECT v FROM fit_meta` ลิงก์คือ `https://ที่อยู่แอป/k/ค่าที่ได้/` |
+| ลืมลิงก์ลับ | ใน Vercel เปิดโปรเจกต์ > Storage > ฐานข้อมูล > Query รัน `SELECT v FROM fit_meta` ลิงก์คือ `https://ที่อยู่แอป/k/ค่าที่ได้/` |
 | แผนใช้ไม่ได้ | คัดลอกข้อความที่แอปแจ้งไปให้ AI แก้ |
 
 ## สำหรับนักพัฒนา
 
-HTML, CSS และ JavaScript ล้วน ไม่มีขั้นตอน build รันในเครื่องได้โดยไม่ต้องสมัครอะไร
+HTML, CSS และ JavaScript ล้วน กับเซิร์ฟเวอร์ Hono ตัวเล็ก ไม่มีขั้นตอน build รันในเครื่องได้โดยไม่ต้องสมัครอะไร
 
 ```bash
 npm install
@@ -55,7 +62,7 @@ npm test
 
 ## English
 
-A personal workout tracker for the iPhone Home Screen. Paste [PROMPT.md](PROMPT.md) into any AI chat; it interviews you, writes a plan as JSON, and walks you through a free Vercel and Neon deploy. The app's interface is in Thai.
+A personal workout tracker for the iPhone Home Screen. Paste [PROMPT.md](PROMPT.md) into any AI chat; it interviews you, writes a plan as JSON, and walks you through a free Vercel and Neon deploy. No GitHub account needed. The app's interface is in Thai.
 
 ## License
 

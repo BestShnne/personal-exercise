@@ -1,0 +1,21 @@
+# ทำไฟล์ my-fit.zip สำหรับลากไปวางที่ vercel.com/drop ทุกครั้งที่ main เปลี่ยน
+name: release
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+concurrency: release
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm test
+      - run: npm run zip
+      - run: gh release upload app my-fit.zip --clobber || gh release create app my-fit.zip --target "$GITHUB_SHA" --title "ไฟล์สำหรับติดตั้ง" --notes "ดาวน์โหลด my-fit.zip แล้วลากไปวางที่ vercel.com/drop ขั้นตอนเต็มอยู่ใน README"
