@@ -25,7 +25,7 @@ npm test
 | `public/core.js` | เก็บข้อมูลในเครื่อง ซิงก์ นาฬิกา และข้อความสรุปให้ AI |
 | `public/ui.js`, `public/app.css` | หน้าจอทั้งหมด |
 | `public/sw.js` | เปิดแอปได้ตอนไม่มีเน็ต |
-| `lib/handler.js` | เส้นทางเซิร์ฟเวอร์ ลิงก์ลับ และ API |
+| `lib/handler.js` | เส้นทางเซิร์ฟเวอร์และ API (ไม่มีรหัสผ่าน ใช้คนเดียว) |
 | `lib/db.js`, `lib/icon.js` | ต่อ Neon และวาดไอคอน |
 | `index.js`, `vercel.json` | จุดเข้าบน Vercel (Hono) และ region สิงคโปร์ |
 | `.github/workflows/release.yml` | ทำ `my-fit.zip` สำหรับ vercel.com/drop |

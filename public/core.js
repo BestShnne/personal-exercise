@@ -7,7 +7,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0)
 const ymd = (d = new Date()) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 
 const DB = {
-  rec: {}, dirty: {}, since: 0, name: PREVIEW ? "fit-preview" : "fit" + document.baseURI.replace(location.origin, ""),
+  rec: {}, dirty: {}, since: 0, name: PREVIEW ? "fit-preview" : "fit",
   load() { try { Object.assign(this, JSON.parse(localStorage.getItem(this.name) || "{}")); } catch {} },
   save() { try { localStorage.setItem(this.name, JSON.stringify({ rec: this.rec, dirty: this.dirty, since: this.since })); } catch {} },
   get(id) { const r = this.rec[id]; return r ? r.data : null; },
@@ -20,8 +20,8 @@ const DB = {
     this.busy = 1; this.status("sync");
     try {
       const send = Object.keys(this.dirty).map(id => this.rec[id]).slice(0, 500);
-      if (send.length) { const r = await fetch("data", { method: "POST", body: JSON.stringify(send) }); if (!r.ok) throw 0; for (const x of send) if (this.rec[x.id].ts === x.ts) delete this.dirty[x.id]; }
-      const r = await fetch("data?since=" + this.since); if (!r.ok) throw 0;
+      if (send.length) { const r = await fetch("/data", { method: "POST", body: JSON.stringify(send) }); if (!r.ok) throw 0; for (const x of send) if (this.rec[x.id].ts === x.ts) delete this.dirty[x.id]; }
+      const r = await fetch("/data?since=" + this.since); if (!r.ok) throw 0;
       const j = await r.json(); let changed = 0;
       for (const x of j.rows) { const l = this.rec[x.id]; if (!l || x.ts > l.ts) { this.rec[x.id] = x; changed = 1; } }
       this.since = j.now - 5000; this.save(); this.status("ok");

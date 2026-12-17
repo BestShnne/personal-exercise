@@ -38,23 +38,26 @@ test("อ่าน JSON ที่มีคำพูดครอบ และร�
   assert.equal(planDay(p, "2027-01-05").t, "เบา"); assert.equal(planDay(p, "2027-01-06").t, "ทั้งตัว B");
 });
 
-test("เซิร์ฟเวอร์: สร้างกุญแจครั้งเดียว กันคนไม่มีกุญแจ และของใหม่ชนะ", async () => {
+test("รับท่าใหม่ที่ cues เป็นข้อความเดียว และไม่มีรายละเอียด", () => {
+  const p = { ...sample(), ex: { a: { n: "A", type: "reps", cues: "ยืนตรง", avoid: "ก้ม" }, b: { n: "B", type: "time" } } };
+  assert.deepEqual(checkPlan(p), []);
+  assert.deepEqual(globalThis.exOf(p, "a").cues, ["ยืนตรง"]); assert.deepEqual(globalThis.exOf(p, "b").avoid, []);
+});
+
+test("เซิร์ฟเวอร์: เปิดที่อยู่แอปแล้วใช้ได้เลย ลิงก์เก่ายังเข้าได้ และของใหม่ชนะ", async () => {
   const db = await PGlite.create(), q = async (t, p) => (await db.query(t, p)).rows;
   const call = (path, body) => handle(new Request("http://x" + path, body === undefined ? {} : { method: "POST", body }), q);
-  assert.match(await (await call("/")).text(), /เริ่มใช้งาน/);
-  const base = (await call("/setup", "")).headers.get("location");
-  assert.match(base, /^\/k\/[0-9a-f]{32}\/$/);
-  assert.equal((await call("/setup", "")).headers.get("location"), "/");
-  assert.equal((await call("/k/" + "0".repeat(32) + "/data")).status, 404);
-  assert.equal((await call(base.slice(0, -1))).status, 200);
-  const put = (ts, v) => call(base + "data", JSON.stringify([{ id: "a", ts, data: { v } }]));
+  assert.match(await (await call("/")).text(), /ต่อฐานข้อมูลแล้ว ยังไม่มีแผน/);
+  assert.equal((await call("/k/" + "0".repeat(32) + "/")).headers.get("location"), "/");
+  assert.equal((await call("/nope")).status, 404);
+  const put = (ts, v) => call("/data", JSON.stringify([{ id: "a", ts, data: { v } }]));
   await put(5, "ใหม่"); await put(3, "เก่า");
-  assert.deepEqual((await (await call(base + "data?since=0")).json()).rows, [{ id: "a", ts: 5, data: { v: "ใหม่" } }]);
-  assert.equal((await call(base + "data", '[{"id":1}]')).status, 400);
-  await call(base + "data", JSON.stringify([{ id: "plan", ts: 1, data: { app: { name: '<b>"x', bg: "#000000", fg: "javascript" } } }]));
-  const html = await (await call(base)).text();
-  assert.ok(!html.includes("<b>")); assert.match(html, /#000000/);
-  const png = Buffer.from(await (await call(base + "icon.png")).arrayBuffer());
+  assert.deepEqual((await (await call("/data?since=0")).json()).rows, [{ id: "a", ts: 5, data: { v: "ใหม่" } }]);
+  assert.equal((await call("/data", '[{"id":1}]')).status, 400);
+  await call("/data", JSON.stringify([{ id: "plan", ts: 1, data: { app: { name: '<b>"x', bg: "#000000", fg: "javascript" } } }]));
+  const html = await (await call("/")).text();
+  assert.ok(!html.includes("<b>")); assert.match(html, /#000000/); assert.match(html, /มีแผนแล้ว/);
+  const png = Buffer.from(await (await call("/icon.png")).arrayBuffer());
   assert.equal(png.readUInt32BE(16), 180);
 });
 

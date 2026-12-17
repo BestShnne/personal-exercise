@@ -18,11 +18,11 @@
     today() {
       const p = planDay(plan(), day), D = DB.get("day:" + day) || {};
       let h = `<div class="row sp"><button data-a="prev" aria-label="วันก่อน">‹</button><span class="mut">${thai(day)}</span><button data-a="next" aria-label="วันถัดไป">›</button></div>`;
-      if (!p) return h + `<h1>อยู่นอกช่วงแผน</h1><p>แผนนี้คือ ${thai(plan().start)} ถึง ${thai(plan().end)}</p><button data-a="goto" data-d="${plan().start}">ไปวันแรกของแผน</button>`;
+      if (!p) { const s = plan().start, e = plan().end; return h + `<h1>${day < s ? "แผนพร้อมแล้ว" : "จบแผนแล้ว"}</h1><p>${day < s ? "เริ่ม" + thai(s) : "แผนจบ" + thai(e) + " คัดลอกผลในหน้าตั้งค่าไปขอแผนใหม่จาก AI ได้เลย"}</p><button class="pri" data-a="goto" data-d="${day < s ? s : e}">${day < s ? "ดูวันแรกของแผน" : "ดูวันสุดท้าย"}</button>`; }
       h += `<h1>${esc(p.t)}</h1><p class="mut">${p.phase ? esc(p.phase) + " สัปดาห์ที่ " + p.weekNo + " · " : ""}${p.min ? "ประมาณ " + esc(p.min) + " นาที" : "ให้ร่างกายซ่อมตัวเอง"}</p>`;
       for (const [id, sets, reps, rest, nt, pkg] of p.items || []) {
         const x = ex(id), L = logOf(id), kg = kgs[day + id] ?? (L.sets.some(Boolean) ? lastKg(id) : pkg ?? lastKg(id));
-        h += `<section class="card"><div class="row sp"><div class="pic">${PICS[x.pic] || ""}</div><div class="grow"><h2>${esc(x.n)}</h2><span class="mut">${esc(x.th)} · ${+sets} × ${esc(amount(x, reps))}</span></div></div>
+        h += `<section class="card"><div class="row sp"><div class="pic">${PICS[x.pic] || PICS.stretch}</div><div class="grow"><h2>${esc(x.n)}</h2><span class="mut">${esc(x.th)} · ${+sets} × ${esc(amount(x, reps))}</span></div></div>
         ${nt ? `<p>${esc(nt)}</p>` : ""}
         ${open === id ? `<p>${esc(x.why)}</p><ul>${(x.cues || []).map(c => `<li>${esc(c)}</li>`).join("")}</ul>${(x.avoid || []).length ? `<p><b>ระวัง</b> ${x.avoid.map(esc).join(", ")}</p>` : ""}${x.easy ? `<p><b>แบบง่าย</b> ${esc(x.easy)}</p>` : ""}` : ""}
         <p class="row"><button data-a="info" data-id="${esc(id)}" aria-expanded="${open === id}">วิธีทำ</button><a class="btn" target="_blank" rel="noopener" href="${esc(clip(x))}">${x.yt ? "ดูคลิป" : "ค้นคลิป"}</a></p>
@@ -46,7 +46,7 @@
     more() {
       const top = PREVIEW
         ? `<section class="card"><h2>นี่คือหน้าตัวอย่าง</h2><p>ข้อมูลยังไม่ขึ้นฐานข้อมูล เมื่อพอใจแล้ว คัดลอกแผนไปวางในแอปจริงหลังติดตั้ง</p><button class="pri" data-a="planout">คัดลอกแผน</button></section>`
-        : `<section class="card"><h2>ลิงก์ลับของคุณ</h2><p>ใครมีลิงก์นี้ก็เห็นและแก้ข้อมูลได้ อย่าแชร์ ใช้เปิดในเครื่องอื่นของคุณได้</p><button data-a="link">คัดลอกลิงก์</button></section>`;
+        : `<section class="card"><h2>เปิดในเครื่องอื่น</h2><p>ใช้ที่อยู่เดียวกันได้ทุกเครื่อง แอปไม่มีรหัสผ่าน ใครรู้ที่อยู่นี้ก็เห็นและแก้ข้อมูลได้</p><button data-a="link">คัดลอกลิงก์</button></section>`;
       return `<h1>ตั้งค่า</h1><section class="card"><h2>ให้ AI ปรับแผน</h2><p>1. คัดลอกผลไปวางในแชท AI เดิม</p><button class="pri" data-a="copy">คัดลอกผล 14 วัน</button><p>2. วางคำตอบของ AI ที่นี่</p><textarea id="imp" rows="4" aria-label="แผนจาก AI"></textarea><p><button data-a="import">ใช้แผนนี้</button></p><p class="msg" id="imsg" role="status"></p></section>${top}<p class="mut">สถานะ: <span id="st"></span></p><p class="mut">แอปนี้ไม่ใช่คำแนะนำทางการแพทย์ หยุดทันทีถ้าเจ็บหน้าอก หน้ามืด หรือปวดแปลบ</p>`;
     }
   };
@@ -83,7 +83,7 @@
     done() { DB.set("day:" + day, { done: true, min: val("#d-min"), rpe: val("#d-rpe"), note: $("#d-note").value }); render(); },
     body() { const kg = val("#b-kg"); if (!kg) return; DB.set("body:" + ymd(), { kg, fat: val("#b-fat") }); render(); },
     plus() { Timer.add(15); }, skip() { const f = Timer.label !== REST && Timer.done; Timer.stop(); if (f) f(); },
-    copy(b) { copy(summary(), b); }, link(b) { copy(document.baseURI, b); }, planout(b) { copy(JSON.stringify(plan()), b); },
+    copy(b) { copy(summary(), b); }, link(b) { copy(location.origin, b); }, planout(b) { copy(JSON.stringify(plan()), b); },
     import() { take($("#imp").value); },
     async sample() { const p = await (await fetch("/sample-plan.json")).json(), n = utc(p.end) - utc(p.start); p.start = ymd(); p.end = addDays(p.start, n / 864e5); take(JSON.stringify(p)); }
   };

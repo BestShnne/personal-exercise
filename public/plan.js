@@ -5,7 +5,9 @@
   const isDate = s => /^\d{4}-\d\d-\d\d$/.test(s) && new Date(utc(s)).toISOString().slice(0, 10) === s;
   const addDays = (s, n) => new Date(utc(s) + n * 864e5).toISOString().slice(0, 10);
   const weekOf = (p, d) => Math.floor((utc(d) - utc(p.start)) / 6048e5) + 1;
-  const exOf = (p, id) => ({ ...LIB[id], ...(p.ex || {})[id] });
+  // AI บางตัวส่ง cues/avoid มาเป็นข้อความเดียวแทนรายการ ให้รับได้ทั้งสองแบบ
+  const list = v => Array.isArray(v) ? v.map(String) : v ? [String(v)] : [];
+  const exOf = (p, id) => { const x = { ...LIB[id], ...(p.ex || {})[id] }; return { ...x, cues: list(x.cues), avoid: list(x.avoid) }; };
 
   const planDay = (p, d) => {
     if (!p) return null;
