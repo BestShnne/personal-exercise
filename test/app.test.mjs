@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
 import { handle } from "../lib/handler.js";
-import { planFrom } from "../scripts/load.mjs";
+import { planFrom, read } from "../scripts/load.mjs";
 
 const { LIB, PICS, checkPlan, mergePlan, parsePlan, planDay } = globalThis;
 const sample = () => planFrom("public/sample-plan.json");
@@ -65,4 +65,9 @@ test("จุดเข้าบน Vercel บอกวิธีต่อฐาน
   delete process.env.DATABASE_URL; delete process.env.POSTGRES_URL;
   const r = await (await import("../index.js")).default.request("/");
   assert.equal(r.status, 500); assert.match(await r.text(), /ยังไม่ได้ต่อฐานข้อมูล/);
+});
+
+test("ขั้นตอนสำหรับ AI ใน README ตรงกับ PROMPT.md", () => {
+  const flat = s => s.replace(/^#+ /gm, "# "), body = read("PROMPT.md").split("\n").slice(2).join("\n").trim();
+  assert.ok(flat(read("README.md")).includes(flat(body)));
 });
